@@ -1,6 +1,6 @@
 {
   "name": "stapel",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Your Edubase school books in their own app: folders, notes on the pages, PDF export (macOS and Windows)",
   "main": "main.js",
   "author": "Korel Uyar",
@@ -43,7 +43,16 @@
       ],
       "category": "public.app-category.education",
       "icon": "build/icon.icns",
-      "identity": null
+      "identity": null,
+      "extendInfo": {
+        "CFBundleIconName": "AppIcon"
+      },
+      "extraResources": [
+        {
+          "from": "build/macos/Assets.car",
+          "to": "Assets.car"
+        }
+      ]
     },
     "electronFuses": {
       "runAsNode": false,
@@ -60,7 +69,7 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "artifactName": "Stapel-Windows-Setup.exe"
     },
     "nsis": {
