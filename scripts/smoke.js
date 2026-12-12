@@ -269,10 +269,14 @@ app.whenReady().then(async () => {
     await sleep(500);
     await shot("6-library-de");
 
-    // ---- several books at once: the two magazines
+    // ---- several books at once: the free shelf changes (Edubase dropped Magazin 2025 in Dec 2026), so
+    // take the magazines and, if that is fewer than two, the other free books too (one book opens the
+    // single-book sheet, not the list)
     await js(`document.getElementById('selectBtn').click()`);
     await sleep(300);
-    await js(`for (const b of state.books) if (/Magazin/.test(b.title)) togglePick(b.id)`);
+    await js(`(() => { const mags = state.books.filter((b) => /Magazin/.test(b.title));
+      const pick = mags.length >= 2 ? mags : [...mags, ...state.books.filter((b) => !mags.includes(b))].slice(0, 2);
+      for (const b of pick) togglePick(b.id); })()`);
     const picked = await js(`state.selected.size`);
     await js(`document.getElementById('selPdfBtn').click()`);
     await sleep(800);
@@ -296,7 +300,7 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(cloud, "Stapel", "library.json"), JSON.stringify({
       v: 1, folders: [{ id: "f-other", name: "Mathe", color: "#3d5a80" }, { id: "f-same", name: "deutsch", color: "#1f6e59" }], shelf: {}, sort: "recent", progress: {}, recent: {},
     }));
-    const otherBook = await js(`state.books.find((b) => /Magazin 2025/.test(b.title))?.id`);
+    const otherBook = await js(`(state.books.find((b) => /Magazin 2025/.test(b.title)) || state.books.find((b) => !/Handbuch/.test(b.title)))?.id`);
     fs.writeFileSync(path.join(cloud, "Stapel", "notes", `${otherBook}.json`), JSON.stringify({
       v: 1, pages: { 2: [{ id: "other1", t: "text", c: "#2456c7", s: 18, x: 100, y: 100, text: "From the other computer" }] }, bookmarks: ["3"],
     }));
