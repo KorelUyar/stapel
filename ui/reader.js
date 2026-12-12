@@ -155,6 +155,10 @@ window.app.onReader((type, data) => {
     if (data.id === r.id || !r.id) r.toc = data.items;
     renderPanel();
   } else if (type === "notes") {
+    // A late save of the book read before (retried after a busy cloud folder) must not show
+    // its notes and bookmarks on the book that is open now.
+    const current = r.id || state.reading?.id;
+    if (!data || (current && data.id !== current)) return;
     r.marks = data.bookmarks;
     r.notes = data.pages;
     renderReader();
